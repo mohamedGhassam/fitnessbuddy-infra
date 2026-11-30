@@ -3,4 +3,5 @@
 *.tfvars
 .env*
 backup.tfstate
-*.tfplan 
+*.tfplan
+fb-deploy
