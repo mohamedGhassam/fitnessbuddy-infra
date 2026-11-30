@@ -1,0 +1,58 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "One PR per dependency (no grouping): chart, operator and k3s upgrades each need their release notes read.",
+  "extends": ["config:recommended"],
+  "timezone": "Africa/Cairo",
+  "schedule": ["* 20-23 * * 1"],
+  "argocd": { "managerFilePatterns": ["/^cluster/apps/.+\\.yaml$/"] },
+  "kubernetes": { "managerFilePatterns": ["/^cluster/manifests/.+\\.yaml$/"] },
+  "customManagers": [
+    {
+      "description": "CNPG Postgres image (imageName, not image, so the kubernetes manager misses it)",
+      "customType": "regex",
+      "managerFilePatterns": ["/^cluster/manifests/platform/database\\.yaml$/"],
+      "matchStrings": ["imageName: (?<depName>ghcr\\.io/cloudnative-pg/postgresql):(?<currentValue>\\S+)"],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)-system-trixie$"
+    },
+    {
+      "description": "k3s version passed to user_data (a bump rebuilds the nodes on apply)",
+      "customType": "regex",
+      "managerFilePatterns": ["/^terraform/compute\\.tf$/"],
+      "matchStrings": ["k3s_version\\s*=\\s*\"(?<currentValue>v[^\"]+)\""],
+      "depNameTemplate": "k3s-io/k3s",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+k3s(?<build>\\d+)$"
+    },
+    {
+      "description": "Argo CD core install URL (bootstrap, applied by hand)",
+      "customType": "regex",
+      "managerFilePatterns": ["/^cluster/bootstrap/argocd/kustomization\\.yaml$/"],
+      "matchStrings": ["argoproj/argo-cd/(?<currentValue>v[\\d.]+)/manifests"],
+      "depNameTemplate": "argoproj/argo-cd",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "description": "Terraform CLI version in the CI workflow",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/terraform\\.yml$/"],
+      "matchStrings": ["terraform_version: (?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "hashicorp/terraform",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "CI owns the app image tag (deploy commits); Renovate must never touch it",
+      "matchPackageNames": ["071026217479.dkr.ecr.eu-north-1.amazonaws.com/fitnessbuddy"],
+      "enabled": false
+    },
+    {
+      "description": "A major Postgres upgrade is a migration, done by hand",
+      "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
+}
