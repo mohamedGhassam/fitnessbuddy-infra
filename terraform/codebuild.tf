@@ -31,21 +31,8 @@ data "aws_iam_policy_document" "codebuild_trust" {
   }
 }
 
-data "aws_iam_policy_document" "ecr_push" {
-  statement {
-    actions   = ["ecr:GetAuthorizationToken"]
-    resources = ["*"] # can't be scoped: it returns a registry login, not repo access
-  }
-  statement {
-    actions = [
-      "ecr:BatchCheckLayerAvailability",
-      "ecr:InitiateLayerUpload",
-      "ecr:UploadLayerPart",
-      "ecr:CompleteLayerUpload",
-      "ecr:PutImage",
-    ]
-    resources = [aws_ecr_repository.app.arn]
-  }
+data "aws_iam_policy_document" "codebuild" {
+  source_policy_documents = [data.aws_iam_policy_document.ecr_push.json] # ecr.tf
   statement {
     actions   = ["codeconnections:GetConnectionToken", "codeconnections:GetConnection"]
     resources = [aws_codeconnections_connection.github.arn]
@@ -59,7 +46,7 @@ resource "aws_iam_role" "codebuild" {
 
 resource "aws_iam_role_policy" "codebuild" {
   role   = aws_iam_role.codebuild.id
-  policy = data.aws_iam_policy_document.ecr_push.json
+  policy = data.aws_iam_policy_document.codebuild.json
 }
 
 
