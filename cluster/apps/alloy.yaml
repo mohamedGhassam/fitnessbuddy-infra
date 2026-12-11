@@ -106,6 +106,15 @@ spec:
                                 regex         = ".+;metrics"
                                 action        = "keep"
                               }
+                              // the CNPG dashboard (20417) filters every panel by namespace and pod
+                              rule {
+                                source_labels = ["__meta_kubernetes_namespace"]
+                                target_label  = "namespace"
+                              }
+                              rule {
+                                source_labels = ["__meta_kubernetes_pod_name"]
+                                target_label  = "pod"
+                              }
                             }
                             prometheus.scrape "cnpg" {
                               targets         = discovery.relabel.cnpg.output
