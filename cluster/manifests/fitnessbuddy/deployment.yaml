@@ -15,7 +15,7 @@ spec:
         spec:
             containers:
                 - name: app
-                  image: 071026217479.dkr.ecr.eu-north-1.amazonaws.com/fitnessbuddy:9a53ae8ae2ee354883d0541b3ef2a1009f7a8f06 # CI rewrites this line (phase 10)
+                  image: 071026217479.dkr.ecr.eu-north-1.amazonaws.com/fitnessbuddy:2c1c1becc31313971604979c908b585c831d11f3 # CI rewrites this line (phase 10)
                   imagePullPolicy: IfNotPresent # tags are immutable in ECR
                   ports:
                       - { name: http, containerPort: 8080 } # API; the only port in the Service
