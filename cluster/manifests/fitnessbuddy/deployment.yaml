@@ -31,8 +31,10 @@ spec:
                         valueFrom: { secretKeyRef: { name: fitnessbuddy-db-app, key: password } }
                       # JVM sizing for the 600Mi limit. -Xmx beats the Dockerfile's -XX:MaxRAMPercentage=65
                       # (65% of 600Mi heap + ~200 MB non-heap would be OOMKilled).
+                      # TieredStopAtLevel=1 (no C2 compiler) and compact object headers save about 80 MB. Without them
+                      # v1.7.0 filled the 600Mi, and the app froze for 35 s on 2026-12-31.
                       - name: JAVA_TOOL_OPTIONS
-                        value: "-Xmx256m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -Xss512k"
+                        value: "-Xmx256m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1 -XX:+UseCompactObjectHeaders"
                       - name: SERVER_TOMCAT_THREADS_MAX # 50 request threads instead of 200: less stack memory
                         value: "50"
                   resources:
