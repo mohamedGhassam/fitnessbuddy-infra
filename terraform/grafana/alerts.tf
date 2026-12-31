@@ -37,6 +37,11 @@ locals {
       op   = "gt", threshold = 1e9, for = "15m"
       text = "The app node uses over 1 GB of swap. Spring is short of RAM."
     }
+    "App memory above 90%" = {
+      expr = "max(pod_memory_working_set_bytes{namespace=\"fitnessbuddy\", pod=~\"fitnessbuddy-.*\", pod!~\"fitnessbuddy-db-.*\"})"
+      op   = "gt", threshold = 566231040, for = "15m" # 90% of the 600Mi limit in deployment.yaml: change both together
+      text = "Spring uses over 90% of its memory limit. On 2026-12-31 it froze and restarted at 99%."
+    }
     "Metrics gone" = {
       expr = "count(up{job=\"prometheus.scrape.kubelet\"} == 1) or vector(0)"
       op   = "lt", threshold = 1, for = "10m"
