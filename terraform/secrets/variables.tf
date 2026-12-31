@@ -16,6 +16,12 @@ variable "youtube_api_key" {
   ephemeral = true
 }
 
+variable "gemini_api_key" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
 variable "r2_access" {
   type      = string
   sensitive = true

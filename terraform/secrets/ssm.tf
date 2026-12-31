@@ -4,6 +4,7 @@ locals {
     "jwt-secret"              = 1
     "usda-api-key"            = 1
     "youtube-api-key"         = 1
+    "gemini-api-key"          = 1
     "r2-access"               = 1
     "r2-secret"               = 1
     "pg-backup-r2-access"     = 1
@@ -34,6 +35,13 @@ resource "aws_ssm_parameter" "youtube_api_key" {
   type             = "SecureString"
   value_wo         = var.youtube_api_key
   value_wo_version = local.secret_versions["youtube-api-key"]
+}
+
+resource "aws_ssm_parameter" "gemini_api_key" {
+  name             = "/fitnessbuddy/prod/gemini-api-key"
+  type             = "SecureString"
+  value_wo         = var.gemini_api_key
+  value_wo_version = local.secret_versions["gemini-api-key"]
 }
 
 resource "aws_ssm_parameter" "r2_access" {
